@@ -76,6 +76,17 @@ class TaskTest {
     }
 
     @Test
+    void shouldNotBeEqualWhenFieldsOrTypeDiffer() {
+        Task base = new Task(1L, "Same task", false);
+
+        assertThat(base).isNotEqualTo(new Task(2L, "Same task", false));
+        assertThat(base).isNotEqualTo(new Task(1L, "Different task", false));
+        assertThat(base).isNotEqualTo(new Task(1L, "Same task", true));
+        assertThat(base).isNotEqualTo(null);
+        assertThat(base).isNotEqualTo("Same task");
+    }
+
+    @Test
     void shouldGenerateToStringWithTaskFields() {
         Task task = new Task(1L, "Test task", false);
 

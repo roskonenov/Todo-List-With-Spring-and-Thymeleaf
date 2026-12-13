@@ -2,6 +2,7 @@ package personal.todolist.services;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -59,7 +60,14 @@ class TaskServiceTest {
 
         Task saved = taskService.createTask("Test");
 
-        verify(taskRepository).save(any(Task.class));
+        ArgumentCaptor<Task> taskCaptor = ArgumentCaptor.forClass(Task.class);
+        verify(taskRepository).save(taskCaptor.capture());
+
+        Task captured = taskCaptor.getValue();
+        assertNull(captured.getId());
+        assertEquals("Test", captured.getName());
+        assertFalse(captured.isCompleted());
+
         assertEquals(1L, saved.getId());
         assertEquals("Test", saved.getName());
         assertFalse(saved.isCompleted());
@@ -76,7 +84,7 @@ class TaskServiceTest {
     }
 
     @Test
-    void shouldToggleCompletionIfTaskExist() {
+    void shouldToggleCompletionFromFalseToTrueIfTaskExists() {
         Task task = new Task(1L, "Test", false);
         when(taskRepository.findById(task.getId())).thenReturn(Optional.of(task));
         when(taskRepository.save(any(Task.class)))
@@ -87,5 +95,30 @@ class TaskServiceTest {
         verify(taskRepository).findById(task.getId());
         verify(taskRepository).save(task);
         assertTrue(task.isCompleted());
+    }
+
+    @Test
+    void shouldToggleCompletionFromTrueToFalseIfTaskExists() {
+        Task task = new Task(1L, "Test", true);
+        when(taskRepository.findById(task.getId())).thenReturn(Optional.of(task));
+        when(taskRepository.save(any(Task.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        taskService.toggleTask(task.getId());
+
+        verify(taskRepository).findById(task.getId());
+        verify(taskRepository).save(task);
+        assertFalse(task.isCompleted());
+    }
+
+    @Test
+    void shouldThrowIllegalArgumentExceptionWhenTogglingNonExistentTask() {
+        Long missingId = 999L;
+        when(taskRepository.findById(missingId)).thenReturn(Optional.empty());
+
+        assertThrows(IllegalArgumentException.class, () -> taskService.toggleTask(missingId));
+
+        verify(taskRepository).findById(missingId);
+        verify(taskRepository, never()).save(any(Task.class));
     }
 }
