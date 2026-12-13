@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Sort;
 import personal.todolist.models.Task;
 import personal.todolist.repositories.TaskRepository;
 
@@ -28,11 +29,12 @@ class TaskServiceTest {
     @Test
     void shouldReturnAllTasks() {
         List<Task> tasks = List.of(new Task(1L, "Test", false), new Task(2L, "Test", true));
-        when(taskRepository.findAll()).thenReturn(tasks);
+        Sort sortById = Sort.by(Sort.Direction.ASC, "id");
+        when(taskRepository.findAll(sortById)).thenReturn(tasks);
 
         List<Task> result = taskService.getAllTasks();
 
-        verify(taskRepository).findAll();
+        verify(taskRepository).findAll(sortById);
         assertEquals(2, result.size());
         assertEquals(1L, result.getFirst().getId());
         assertEquals("Test", result.getLast().getName());
@@ -41,11 +43,12 @@ class TaskServiceTest {
 
     @Test
     void shouldReturnEmptyListWhenThereAreNoTasks() {
-        when(taskRepository.findAll()).thenReturn(Collections.emptyList());
+        Sort sortById = Sort.by(Sort.Direction.ASC, "id");
+        when(taskRepository.findAll(sortById)).thenReturn(Collections.emptyList());
 
         List<Task> emptyList = taskService.getAllTasks();
 
-        verify(taskRepository).findAll();
+        verify(taskRepository).findAll(sortById);
         assertEquals(0, emptyList.size());
     }
 

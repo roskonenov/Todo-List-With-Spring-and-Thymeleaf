@@ -1,5 +1,6 @@
 package personal.todolist.services;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import personal.todolist.models.Task;
 import personal.todolist.repositories.TaskRepository;
@@ -15,7 +16,7 @@ public class TaskService {
     }
 
     public List<Task> getAllTasks() {
-        return taskRepository.findAll();
+        return taskRepository.findAll(Sort.by(Sort.Direction.ASC, "id"));
     }
 
     public Task createTask(String title) {
